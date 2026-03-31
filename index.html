@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ממשלה שלא יודעת לנצח — תקציב 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --red: #b03020;
+  --red-mid: #c8392b;
+  --red-light: #d64030;
+  --black: #0d0d0d;
+  --surface: #111;
+  --surface2: #161616;
+  --off: #f7f3ec;
+  --muted: rgba(247,243,236,0.55);
+  --faint: rgba(247,243,236,0.25);
+  --border: rgba(255,255,255,0.07);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:'Heebo',sans-serif; background:var(--black); color:var(--off); overflow-x:hidden; }
+
+/* ─── SLIDE BASE ─── */
+.slide {
+  min-height:100vh;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:64px 88px 64px 88px;
+  position:relative;
+  opacity:0;
+  transform:translateY(36px);
+  transition:opacity .75s cubic-bezier(.22,1,.36,1), transform .75s cubic-bezier(.22,1,.36,1);
+}
+.slide.in { opacity:1; transform:translateY(0); }
+
+/* staggered children */
+.slide.in .stagger { opacity:0; transform:translateY(20px); animation:rise .6s cubic-bezier(.22,1,.36,1) forwards; }
+.slide.in .stagger:nth-child(1){animation-delay:.1s}
+.slide.in .stagger:nth-child(2){animation-delay:.2s}
+.slide.in .stagger:nth-child(3){animation-delay:.3s}
+.slide.in .stagger:nth-child(4){animation-delay:.4s}
+.slide.in .stagger:nth-child(5){animation-delay:.5s}
+.slide.in .stagger:nth-child(6){animation-delay:.6s}
+@keyframes rise { to { opacity:1; transform:none; } }
+
+/* ─── NAV ─── */
+.nav {
+  position:fixed; left:24px; top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:8px; z-index:200;
+}
+.nav-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:rgba(255,255,255,0.2); border:none; cursor:pointer;
+  transition:background .2s, transform .2s; padding:0;
+}
+.nav-dot.on { background:var(--red-light); transform:scale(1.6); }
+
+.slide-num {
+  position:absolute; bottom:28px; left:88px;
+  font-size:10px; letter-spacing:3px; color:var(--faint);
+}
+
+/* ─── LABELS ─── */
+.eyebrow {
+  font-size:10px; letter-spacing:4px; text-transform:uppercase;
+  color:var(--red-light); margin-bottom:18px; font-weight:500;
+}
+.h1 {
+  font-family:'Frank Ruhl Libre',serif;
+  font-size:clamp(50px,7.5vw,90px);
+  font-weight:900; line-height:1.0; margin-bottom:14px;
+}
+.h1 em { font-style:normal; color:var(--red-light); }
+.h2 {
+  font-family:'Frank Ruhl Libre',serif;
+  font-size:clamp(26px,3.5vw,44px);
+  font-weight:900; line-height:1.1; margin-bottom:10px;
+}
+.lead { font-size:17px; line-height:1.85; color:rgba(247,243,236,.7); font-weight:300; max-width:680px; }
+.sub { font-size:13px; color:var(--muted); margin-bottom:36px; font-weight:300; }
+.body { font-size:15px; line-height:1.85; color:rgba(247,243,236,.7); font-weight:300; }
+.body strong { color:var(--off); font-weight:500; }
+
+/* ─── SLIDE 1 — TITLE ─── */
+.s1 { background:var(--black); }
+.s1-subtitle { font-size:16px; color:var(--faint); letter-spacing:1px; font-weight:300; margin-bottom:44px; }
+.red-bar { position:absolute; right:0; top:0; bottom:0; width:4px; background:var(--red); }
+
+/* ─── SLIDE 2 — STATS ─── */
+.s2 { background:var(--surface); }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--border); margin-top:36px; }
+.stat { background:var(--surface); padding:32px 28px; transition:background .2s; }
+.stat:hover { background:var(--surface2); }
+.stat[onclick]:hover { background:var(--surface2); outline:1px solid rgba(176,48,32,.4); }
+.snum {
+  font-family:'Frank Ruhl Libre',serif;
+  font-size:clamp(36px,4.5vw,54px);
+  font-weight:900; color:var(--red-light); line-height:1; margin-bottom:8px;
+}
+.slbl { font-size:12.5px; color:var(--muted); line-height:1.5; }
+
+/* ─── SLIDE 3 — DEFICIT ─── */
+.s3 { background:var(--black); }
+.flow {
+  display:flex; align-items:stretch; gap:2px;
+  margin:28px 0 36px; flex-wrap:wrap;
+}
+.fstep { flex:1; min-width:110px; display:flex; flex-direction:column; }
+.fbox {
+  flex:1; padding:18px 14px; border:1px solid rgba(255,255,255,0.1);
+  font-family:'Frank Ruhl Libre',serif;
+  font-size:clamp(22px,2.5vw,30px); font-weight:900;
+  text-align:center; transition:border-color .2s;
+}
+.fbox.hi { background:var(--red); border-color:var(--red); }
+.fbox.fitch { background:rgba(176,48,32,0.2); border:1px dashed var(--red); color:#e07060; }
+.fdate { font-size:10.5px; color:var(--faint); text-align:center; padding:7px 4px; line-height:1.45; }
+.farr { display:flex; align-items:center; padding-bottom:28px; }
+.farr-icon { font-size:18px; color:rgba(255,255,255,0.15); }
+
+.chart-wrap { position:relative; width:100%; height:220px; margin-top:4px; }
+
+.inset {
+  background:rgba(176,48,32,0.12); border-right:3px solid var(--red);
+  padding:16px 20px; margin:24px 0; font-size:14px; color:rgba(247,243,236,.7); line-height:1.7;
+}
+.inset strong { color:var(--off); }
+
+/* ─── SLIDE 4 — STRUCTURAL ─── */
+.s4 { background:#0a0a0a; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:56px; margin-top:36px; align-items:start; }
+.big-block { border-right:3px solid var(--red); padding-right:24px; margin-bottom:28px; }
+.big-block .bn { font-family:'Frank Ruhl Libre',serif; font-size:clamp(44px,5vw,64px); font-weight:900; color:var(--red-light); line-height:1; }
+.big-block .bu { font-size:15px; color:var(--muted); margin-bottom:6px; }
+.big-block .bd { font-size:13px; color:var(--muted); line-height:1.6; }
+
+.emp-row { margin-bottom:18px; }
+.emp-top { display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px; color:rgba(247,243,236,.65); }
+.emp-top b { color:var(--off); font-weight:500; }
+.bar-bg { height:7px; background:rgba(255,255,255,0.07); overflow:hidden; }
+.bar-fill { height:100%; width:0; transition:width 1.3s cubic-bezier(.22,1,.36,1); }
+.bar-fill.nc { background:#4a9e6b; }
+.bar-fill.c { background:var(--red); }
+.slide.in .bar-fill.nc { width:88%; }
+.slide.in .bar-fill.c { width:54%; }
+.slide.in .bar-fill.w { width:81%; }
+
+/* ─── SLIDE 5 — POLICY ─── */
+.s5 { background:var(--surface); }
+.three { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--border); margin-top:32px; }
+.pb { background:var(--surface); padding:26px 22px; }
+.pb-head {
+  font-family:'Frank Ruhl Libre',serif; font-size:16px; font-weight:700;
+  border-bottom:2px solid var(--red); padding-bottom:10px; margin-bottom:14px;
+}
+.pb-num { font-family:'Frank Ruhl Libre',serif; font-size:clamp(28px,3vw,38px); font-weight:900; color:var(--red-light); margin-bottom:6px; }
+.pb-body { font-size:12.5px; color:var(--muted); line-height:1.6; }
+.pb-list { list-style:none; margin-top:12px; }
+.pb-list li { font-size:12px; color:rgba(247,243,236,.45); padding:5px 0; border-bottom:1px solid rgba(255,255,255,.04); line-height:1.5; }
+.pb-list li:last-child { border:none; }
+.pb-badge { margin-top:16px; background:rgba(176,48,32,.15); border-right:3px solid var(--red); padding:12px 14px; }
+.pb-badge .bb-num { font-family:'Frank Ruhl Libre',serif; font-size:28px; font-weight:900; color:var(--red-light); }
+.pb-badge .bb-txt { font-size:11px; color:var(--muted); margin-top:3px; line-height:1.5; }
+
+/* ─── SLIDE 6 — CLOSE ─── */
+.s6 { background:var(--red-mid); }
+.close-lines { margin:28px 0 40px; display:flex; flex-direction:column; gap:14px; }
+.cl {
+  font-size:clamp(14px,1.8vw,18px); color:rgba(255,255,255,.75);
+  padding-right:18px; border-right:2px solid rgba(255,255,255,.25);
+  font-weight:300; line-height:1.5;
+}
+.cl strong { color:#fff; font-weight:500; }
+.close-final {
+  font-family:'Frank Ruhl Libre',serif;
+  font-size:clamp(18px,2.5vw,26px); font-weight:700;
+  color:#fff; max-width:700px; line-height:1.5;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width:900px) {
+  .slide { padding:48px 32px; }
+  .two { grid-template-columns:1fr; gap:32px; }
+  .three { grid-template-columns:1fr; }
+  .stats { grid-template-columns:1fr 1fr; }
+  .flow { flex-direction:column; }
+  .farr { display:none; }
+  .nav { display:none; }
+  .slide-num { left:32px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV DOTS -->
+<nav class="nav" id="nav">
+  <button class="nav-dot on" data-i="0"></button>
+  <button class="nav-dot" data-i="1"></button>
+  <button class="nav-dot" data-i="2"></button>
+  <button class="nav-dot" data-i="3"></button>
+  <button class="nav-dot" data-i="4"></button>
+  <button class="nav-dot" data-i="5"></button>
+</nav>
+
+<!-- ══ SLIDE 1: TITLE ══ -->
+<section class="slide s1" id="s0">
+  <div class="red-bar"></div>
+  <div class="eyebrow stagger">תקציב 2026 · מרץ 2026 · לשימוש פנימי</div>
+  <h1 class="h1 stagger">ממשלה שלא<br><em>יודעת לנצח</em></h1>
+  <p class="s1-subtitle stagger">לא בעזה. לא בלבנון. לא באיראן. ולא בכלכלה.</p>
+  <p class="lead stagger">
+    ממשלת נתניהו מדברת כל היום על נצחונות מוחלטים אבל באמת של החיים — פשוט לא יודעת לנצח. לא בביטחון ולא בכלכלה. התקציב שאושר אמש מגלגל נטל כלכלי כבד לדורות הבאים, מבלי לייצר את מנגנוני הצמיחה שיאפשרו לשאת אותו. גרוע מזה — הוא רק מעמיק את הבעיה.
+  </p>
+  <div class="slide-num">01 / 06</div>
+</section>
+
+<!-- ══ SLIDE 2: STATS ══ -->
+<section class="slide s2" id="s1">
+  <div class="eyebrow stagger">מספרי המפתח</div>
+  <h2 class="h2 stagger">הנתונים</h2>
+  <div class="stats stagger">
+    <div class="stat" onclick="slides[2].scrollIntoView({behavior:'smooth'})" style="cursor:pointer;" title="עבור לפרק הגירעון">
+      <div class="snum">4.9%</div>
+      <div class="slbl">גירעון רשמי ב-2026<br>(בנק ישראל: 5.3% | פיץ': 5.7%)</div>
+      <div style="font-size:10px;color:rgba(176,48,32,.6);margin-top:8px;">← פרק הגירעון</div>
+    </div>
+    <div class="stat" onclick="slides[3].scrollIntoView({behavior:'smooth'})" style="cursor:pointer;" title="עבור לפרק הגירעון המבני">
+      <div class="snum">23.2B ₪</div>
+      <div class="slbl">עלות עודפת המגזר החרדי<br>לקופת המדינה בשנה (2019)</div>
+      <div style="font-size:10px;color:rgba(176,48,32,.6);margin-top:8px;">← הגירעון המבני</div>
+    </div>
+    <div class="stat" onclick="slides[4].scrollIntoView({behavior:'smooth'})" style="cursor:pointer;" title="עבור לפרק המדיניות">
+      <div class="snum">5.3B ₪</div>
+      <div class="slbl">כספים קואליציוניים ב-2026<br>(מתוך 20B+ מאז 2023)</div>
+      <div style="font-size:10px;color:rgba(176,48,32,.6);margin-top:8px;">← מדיניות הממשלה</div>
+    </div>
+    <div class="stat" onclick="slides[4].scrollIntoView({behavior:'smooth'})" style="cursor:pointer;" title="עבור לפרק המדיניות">
+      <div class="snum">14B ₪</div>
+      <div class="slbl">עלות אי-גיוס חרדים בשנה (בנק ישראל)</div>
+      <div style="font-size:10px;color:rgba(176,48,32,.6);margin-top:8px;">← מדיניות הממשלה</div>
+    </div>
+    <div class="stat" onclick="slides[4].scrollIntoView({behavior:'smooth'})" style="cursor:pointer;" title="עבור לפרק המדיניות">
+      <div class="snum">8%</div>
+      <div class="slbl">בלבד מהמורים ברשתות מוכשרים ללמד ליבה</div>
+      <div style="font-size:10px;color:rgba(176,48,32,.6);margin-top:8px;">← מדיניות הממשלה</div>
+    </div>
+    <div class="stat" onclick="slides[4].scrollIntoView({behavior:'smooth'})" style="cursor:pointer;" title="עבור לפרק המדיניות">
+      <div class="snum">938M ₪</div>
+      <div class="slbl">תוספת לרשתות חינוך חרדיות ב-2026 (+29%)</div>
+      <div style="font-size:10px;color:rgba(176,48,32,.6);margin-top:8px;">← מדיניות הממשלה</div>
+    </div>
+  </div>
+  <div class="slide-num">02 / 06</div>
+</section>
+
+<!-- ══ SLIDE 3: DEFICIT ══ -->
+<section class="slide s3" id="s2">
+  <div class="eyebrow stagger">הגירעון</div>
+  <h2 class="h2 stagger">מעבירים את הנטל על הדורות הבאים</h2>
+  <p class="sub stagger">מה הובטח ומה הפך למציאות</p>
+
+  <!-- flow -->
+  <div class="flow stagger">
+    <div class="fstep">
+      <div class="fbox">3.0%</div>
+      <div class="fdate">הצהרת סמוטריץ'<br>אוק' 2025</div>
+    </div>
+    <div class="farr"><div class="farr-icon">←</div></div>
+    <div class="fstep">
+      <div class="fbox">3.2%</div>
+      <div class="fdate">ישיבת ממשלה<br>4 דצמ' 2025</div>
+    </div>
+    <div class="farr"><div class="farr-icon">←</div></div>
+    <div class="fstep">
+      <div class="fbox">3.7%</div>
+      <div class="fdate">הצגת תקציב<br>5 דצמ' 2025</div>
+    </div>
+    <div class="farr"><div class="farr-icon">←</div></div>
+    <div class="fstep">
+      <div class="fbox hi">4.9%</div>
+      <div class="fdate">הצבעת כנסת<br>מרץ 2026</div>
+    </div>
+    <div class="farr"><div class="farr-icon">←</div></div>
+    <div class="fstep">
+      <div class="fbox fitch">5.7%</div>
+      <div class="fdate">תחזית פיץ'<br>מרץ 2026</div>
+    </div>
+    <div class="farr"><div class="farr-icon">←</div></div>
+    <div class="fstep">
+      <div class="fbox" style="background:rgba(176,48,32,0.15);border:1px dashed rgba(176,48,32,0.6);color:#e07060;">5.3%</div>
+      <div class="fdate">תחזית<br>בנק ישראל</div>
+    </div>
+  </div>
+
+  <div class="chart-wrap stagger">
+    <canvas id="deficitChart"></canvas>
+  </div>
+
+  <div class="stagger" style="margin-top:16px;">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;letter-spacing:1px;">גירעון הוא חוב — החזרי חוב 2026</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;background:rgba(255,255,255,.05);">
+      <div style="background:#111;padding:18px 20px;">
+        <div style="font-family:'Frank Ruhl Libre',serif;font-size:34px;font-weight:900;color:var(--red-light);line-height:1;">64.6B ₪</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5;">החזרי חוב ב-2026</div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;">
+          <div style="height:6px;flex:1;background:var(--red);opacity:.8;border-radius:2px;"></div>
+          <div style="font-size:11px;color:#e07060;white-space:nowrap;">= כל תקציב הבריאות</div>
+        </div>
+      </div>
+      <div style="background:#111;padding:18px 20px;">
+        <div style="font-family:'Frank Ruhl Libre',serif;font-size:34px;font-weight:900;color:#e07060;line-height:1;">+22B ₪</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5;">גידול בהחזרי חוב לעומת 2022 (42.5B)</div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;">
+          <div style="height:6px;flex:1;background:#e07060;opacity:.5;border-radius:2px;"></div>
+          <div style="font-size:11px;color:#e07060;white-space:nowrap;">= פעם וחצי תקציב הרווחה</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-num">03 / 06</div>
+</section>
+
+<!-- ══ SLIDE 4: STRUCTURAL ══ -->
+<section class="slide s4" id="s3" style="justify-content:flex-start;padding-top:56px;padding-bottom:56px;">
+  <div class="eyebrow stagger">הגירעון המבני</div>
+  <h2 class="h2 stagger">הנטל של מגזר שלא<br>משתתף בשוק העבודה</h2>
+
+  <div class="two stagger" style="margin-top:24px;">
+    <div>
+      <div class="big-block" style="margin-bottom:20px;">
+        <div class="bn">10,318</div>
+        <div class="bu">₪ לחודש — מאזן פיסקלי ממוצע למשק בית חרדי (2019)</div>
+        <div class="bd">ההפרש בין מה שהמדינה מוציאה לבין מה שהמשק בית תורם דרך מיסים</div>
+      </div>
+      <div class="big-block" style="margin-bottom:20px;">
+        <div class="bn">23.2B</div>
+        <div class="bu">₪ בשנה — נטו, על פני 188 אלף משקי בית</div>
+        <div class="bd">סכום שהיה מממן יותר משלוש פעמים את תוכנית "מגן העורף" לסגירת פערי המיגון בצפון ובדרום (עלות: 7.3 מיליארד ₪)</div>
+      </div>
+      <div class="body">
+        גירעון זה גדל בקצב של <strong>4% בשנה</strong>.
+        עד 2065 — <strong>136 מיליארד שקל בשנה</strong>, שווה ערך לכלל תקציב הביטחון של ישראל בשנת מלחמה.
+      </div>
+    </div>
+    <div>
+      <div class="body" style="margin-bottom:14px;">
+        שיעור תעסוקה גברים חרדים ב-2024: <strong>54%</strong> — לעומת <strong>88%</strong> ביהודים לא-חרדים.
+        הנשים החרדיות הגיעו ל-<strong>81%</strong>. אצל הגברים — <strong>קיפאון</strong> (נעצרו ב-50%–55% בלבד).
+      </div>
+
+      <div class="emp-row" style="margin-bottom:12px;">
+        <div class="emp-top"><span>גברים יהודים לא-חרדים</span><b>88%</b></div>
+        <div class="bar-bg"><div class="bar-fill nc"></div></div>
+      </div>
+      <div class="emp-row" style="margin-bottom:12px;">
+        <div class="emp-top"><span>נשים חרדיות</span><b>81%</b></div>
+        <div class="bar-bg"><div class="bar-fill w" style="background:#81b0e8;"></div></div>
+      </div>
+      <div class="emp-row" style="margin-bottom:16px;">
+        <div class="emp-top"><span>גברים חרדים</span><b>54%</b></div>
+        <div class="bar-bg"><div class="bar-fill c"></div></div>
+      </div>
+
+      <!-- legend -->
+      <div style="display:flex;gap:18px;margin-bottom:8px;font-size:11px;color:var(--muted);">
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:24px;height:3px;background:#81b0e8;display:inline-block;"></span>ממוצע</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:24px;height:3px;background:#6fc98a;display:inline-block;"></span>נשים</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:24px;height:3px;background:#c0392b;display:inline-block;"></span>גברים</span>
+      </div>
+      <div style="position:relative;width:100%;height:160px;">
+        <canvas id="empTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">04 / 06</div>
+</section>
+
+<!-- ══ SLIDE 5: POLICY ══ -->
+<section class="slide s5" id="s4">
+  <div class="eyebrow stagger">מה עושה הממשלה</div>
+  <h2 class="h2 stagger">תקציב שמעמיק את הבעיה</h2>
+  <p class="sub stagger">הממשלה פועלת בשני הכיוונים ההפוכים מהנדרש</p>
+
+  <div class="three stagger">
+    <div class="pb">
+      <div class="pb-head">תקציבים פוליטיים ומעכבי צמיחה</div>
+      <div class="pb-num">5.3B ₪</div>
+      <div class="pb-body" style="margin-bottom:10px;">כספים קואליציוניים בתקציב 2026 — מתוך 20B+ מצטבר מאז 2023. 300M כבר הוכנסו לבסיס התקציב הקבוע.</div>
+      <ul class="pb-list">
+        <li>1.8B ₪ לתמיכה בישיבות ב-2026</li>
+        <li>258M ₪ כרטיסי מזון — קריטריונים מגזריים</li>
+        <li>107M ₪ לרשתות ללא לימודי ליבה</li>
+        <li>49M ₪ למניעת נשירה מישיבות — כדי שלא ייצאו לגיוס או עבודה</li>
+      </ul>
+    </div>
+    <div class="pb">
+      <div class="pb-head">רשתות חינוך מפלגתיות — ללא ליב"ה</div>
+      <div class="pb-num">+938M ₪</div>
+      <div class="pb-body">גידול 29% לרשתות ב-2026 — לעומת תקציב החינוך הרך שצומצם השנה ב-23%. הרשתות בחרו לתבוע 100% תקצוב על בסיס הצהרה על 100% ליבה — הצהרה שנמצאה כוזבת.</div>
+      <div class="pb-badge">
+        <div class="bb-num">8%</div>
+        <div class="bb-txt">בלבד מהמורים מוכשרים ללמד ליבה — נחשף בהוראת בג"ץ ינואר 2026</div>
+      </div>
+    </div>
+    <div class="pb">
+      <div class="pb-head">לפטור את תלמידי הישיבות — על חשבוננו</div>
+      <div class="pb-num">14B ₪</div>
+      <div class="pb-body">עלות שנתית מאי-גיוס חרדים (בנק ישראל)</div>
+      <ul class="pb-list">
+        <li>9B ₪ — ירידה בעומס המילואים</li>
+        <li>5B ₪ — הגדלת כוח העבודה</li>
+      </ul>
+      <div style="margin-top:14px;font-size:12px;color:rgba(247,243,236,.35);font-style:italic;line-height:1.5;">
+        עצם הציפייה לחוק — עוד בטרם עבר — מוביל להיעדר גיוס בפועל
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">05 / 06</div>
+</section>
+
+<!-- ══ SLIDE 6: CLOSING ══ -->
+<section class="slide s6" id="s5">
+  <div class="eyebrow stagger" style="color:rgba(255,255,255,.6);">הדפוס</div>
+  <h2 class="h2 stagger" style="color:#fff;">ממשלה שלא<br>יודעת לנצח</h2>
+
+  <div class="close-lines stagger">
+    <div class="cl"><strong>בעזה</strong> — שנתיים וחצי שהסתיימו בשליטת החמאס על הרצועה, ללא תוכנית ליום שאחרי</div>
+    <div class="cl"><strong>בלבנון</strong> — הכריזו על תבוסת חיזבאללה, וכעבור שנה אנחנו שוב במלחמה מולם</div>
+    <div class="cl"><strong>מול איראן</strong> — הישגים טקטיים ניכרים, אבל עוד מוקדם לדעת אם הגרעין פורק לצמיתות וה-460 ק"ג אורניום מעושר הוסרו מאיראן</div>
+    <div class="cl"><strong>בכלכלה</strong> — חוב לדורות הבאים, גירעון מבני ללא מענה, מנגנונים שמנציחים את הבעיה</div>
+  </div>
+
+  <p class="close-final stagger">
+    כשם שבזירות הביטחוניות הממשלה לא יודעת להשיג ניצחון — כך גם בזירה הכלכלית.
+  </p>
+
+  <div class="slide-num" style="color:rgba(255,255,255,.3);">06 / 06</div>
+</section>
+
+<script>
+// ── SLIDE REVEAL ──
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.nav-dot');
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      const i = [...slides].indexOf(e.target);
+      dots.forEach((d, j) => d.classList.toggle('on', i === j));
+    }
+  });
+}, { threshold: 0.35 });
+
+slides.forEach(s => io.observe(s));
+
+dots.forEach(d => {
+  d.addEventListener('click', () => {
+    slides[+d.dataset.i].scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// keyboard navigation
+let currentSlide = 0;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    currentSlide = Math.min(currentSlide + 1, slides.length - 1);
+    slides[currentSlide].scrollIntoView({ behavior: 'smooth' });
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    currentSlide = Math.max(currentSlide - 1, 0);
+    slides[currentSlide].scrollIntoView({ behavior: 'smooth' });
+  }
+});
+
+// sync currentSlide with scroll
+const slideObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) currentSlide = [...slides].indexOf(e.target);
+  });
+}, { threshold: 0.5 });
+slides.forEach(s => slideObserver.observe(s));
+
+// ── DEFICIT BAR CHART ──
+const dCtx = document.getElementById('deficitChart').getContext('2d');
+const dVals = [0.6, -4.1, -6.8, -4.7, -4.9, -5.7, -5.3];
+const dLabels = ['2022', '2023', '2024', '2025', '2026\n(רשמי)', '2026\n(פיץ\u2019)', '2026\n(בנק ישראל)'];
+
+new Chart(dCtx, {
+  type: 'bar',
+  data: {
+    labels: dLabels,
+    datasets: [{
+      data: dVals,
+      backgroundColor: dVals.map((v,i) => i===5 ? 'rgba(176,48,32,.38)' : i===6 ? 'rgba(176,48,32,.18)' : v>=0 ? '#4a9e6b' : '#c0392b'),
+      borderColor: dVals.map((v,i) => i===5 ? '#c0392b' : i===6 ? 'rgba(176,48,32,.7)' : v>=0 ? '#2e7d50' : '#7a1f12'),
+      borderWidth: dVals.map((_,i) => i===5 ? 0 : i===6 ? 1.5 : 0),
+      borderDash: dVals.map((_,i) => i===6 ? [4,3] : []),
+      borderRadius: 3,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: c => (c.raw > 0 ? 'עודף ' : 'גירעון ') + Math.abs(c.raw).toFixed(1) + '%' }
+    }},
+    scales: {
+      x: { grid: { display:false }, border: { display:false },
+           ticks: { font:{size:11}, color:'rgba(247,243,236,.4)', autoSkip:false } },
+      y: { min:-8, max:2, border: { display:false },
+           grid: { color:'rgba(255,255,255,.05)' },
+           ticks: { font:{size:10}, color:'rgba(247,243,236,.3)', callback: v => v+'%' } }
+    }
+  },
+  plugins: [{
+    id:'zl',
+    afterDraw(ch) {
+      const {ctx, scales:{y}} = ch;
+      const yZ = y.getPixelForValue(0);
+      ctx.save();
+      ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1;
+      ctx.beginPath();
+      ctx.moveTo(ch.chartArea.left, yZ); ctx.lineTo(ch.chartArea.right, yZ);
+      ctx.stroke(); ctx.restore();
+    }
+  },{
+    id:'lbl',
+    afterDatasetsDraw(ch) {
+      const {ctx, data, scales:{y}} = ch;
+      const meta = ch.getDatasetMeta(0);
+      ctx.save(); ctx.font='500 11px sans-serif'; ctx.textAlign='center';
+      data.datasets[0].data.forEach((v,i) => {
+        const bar = meta.data[i];
+        const up = v >= 0;
+        const yp = up ? y.getPixelForValue(v) - 6 : y.getPixelForValue(v) + 13;
+        ctx.fillStyle = (i===5||i===6) ? '#e07060' : up ? '#6fc98a' : 'rgba(247,243,236,.55)';
+        ctx.fillText((up?'+':'') + v.toFixed(1) + '%', bar.x, yp);
+      });
+      ctx.restore();
+    }
+  }]
+});
+
+// ── EMPLOYMENT TREND CHART ──
+const empCtx = document.getElementById('empTrendChart').getContext('2d');
+const empYears = [1995,1997,1999,2001,2003,2005,2007,2009,2011,2013,2015,2017,2019,2021,2023,2024];
+const empAvg   = [48,45,44,43,43,46,47,49,53,56,61,62,64,64,68,67];
+const empWomen = [48,49,48,47,51,53,56,59,62,69,70,73,76,78,81,81];
+const empMen   = [48,43,40,39,37,40,39,40,45,45,52,52,52,51,56,54];
+
+new Chart(empCtx, {
+  type: 'line',
+  data: {
+    labels: empYears,
+    datasets: [
+      {
+        label: 'ממוצע',
+        data: empAvg,
+        borderColor: '#81b0e8',
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        pointRadius: 0,
+        tension: 0.35,
+      },
+      {
+        label: 'נשים',
+        data: empWomen,
+        borderColor: '#6fc98a',
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        pointRadius: 0,
+        tension: 0.35,
+      },
+      {
+        label: 'גברים',
+        data: empMen,
+        borderColor: '#c0392b',
+        backgroundColor: 'rgba(192,57,43,0.08)',
+        fill: true,
+        borderWidth: 2.5,
+        pointRadius: 0,
+        tension: 0.35,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: c => c.dataset.label + ': ' + c.raw + '%'
+        }
+      },
+      annotation: {}
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { display: false },
+        ticks: {
+          font: { size: 10 }, color: 'rgba(247,243,236,.35)',
+          maxTicksLimit: 8, autoSkip: true
+        }
+      },
+      y: {
+        min: 30, max: 90,
+        grid: { color: 'rgba(255,255,255,.05)' },
+        border: { display: false },
+        ticks: { font: { size: 10 }, color: 'rgba(247,243,236,.3)', callback: v => v + '%' }
+      }
+    }
+  },
+  plugins: [{
+    id: 'plateau',
+    afterDraw(chart) {
+      const {ctx, scales:{x,y}, chartArea} = chart;
+      // shade the "plateau" zone for men ~2015-2024
+      const x2015 = x.getPixelForValue(2015);
+      const x2024 = x.getPixelForValue(2024);
+      const yTop = y.getPixelForValue(58);
+      const yBot = y.getPixelForValue(30);
+      ctx.save();
+      ctx.fillStyle = 'rgba(192,57,43,0.06)';
+      ctx.fillRect(x2015, yTop, x2024 - x2015, yBot - yTop);
+      // label
+      ctx.font = '10px sans-serif';
+      ctx.fillStyle = 'rgba(224,112,96,.6)';
+      ctx.textAlign = 'center';
+      ctx.fillText('עצירה', (x2015+x2024)/2, yTop - 6);
+      ctx.restore();
+    }
+  }]
+});
+</script>
+</body>
+</html>
